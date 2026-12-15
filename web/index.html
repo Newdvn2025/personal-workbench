@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11151e">
+  <title>净弘工作台</title>
+  <link rel="icon" href="/favicon.png" type="image/png">
+  <link rel="stylesheet" href="/app.css">
+  <link rel="stylesheet" href="/work.css">
+  <link rel="stylesheet" href="/ideas.css">
+  <link rel="stylesheet" href="/board.css">
+  <script src="/markdown-it.min.js" defer></script>
+  <script src="/work.js" defer></script>
+  <script src="/assistant.js" defer></script>
+  <script src="/ideas.js" defer></script>
+  <script src="/board.js" defer></script>
+  <script src="/flow.js" defer></script>
+  <script src="/planning.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar" aria-label="工作台导航">
+      <a class="brand" href="#overview">
+        <img src="/favicon.png" width="42" height="42" alt="">
+        <span><strong>净弘工作台</strong><small>AI Knowledge OS</small></span>
+      </a>
+      <nav class="navigation" id="navigation">
+        <section class="nav-group" aria-label="工作">
+          <h2>工作</h2>
+          <a href="#overview" data-page="overview"><span class="icon i-grid" aria-hidden="true"></span><span>今日工作</span></a>
+          <a href="#task" data-page="task"><span class="icon i-check" aria-hidden="true"></span><span>全部任务</span><small id="nav-task"></small></a>
+          <a href="#gantt" data-page="gantt"><span class="icon i-calendar" aria-hidden="true"></span><span>甘特图</span></a>
+          <a href="#project" data-page="project"><span class="icon i-layers" aria-hidden="true"></span><span>项目进度</span><small id="nav-project"></small></a>
+        </section>
+        <section class="nav-group" aria-label="内容">
+          <h2>内容</h2>
+          <a href="#flow" data-page="flow"><span class="icon i-bulb" aria-hidden="true"></span><span>心流</span></a>
+          <a href="#idea" data-page="idea"><span class="icon i-bulb" aria-hidden="true"></span><span>选题库</span><small id="nav-idea"></small></a>
+          <a href="#share" data-page="share"><span class="icon i-file" aria-hidden="true"></span><span>待分享计划</span><small id="nav-share"></small></a>
+          <a href="#knowledge" data-page="knowledge"><span class="icon i-layers" aria-hidden="true"></span><span>知识库</span></a>
+        </section>
+      </nav>
+      <div class="sidebar-footer">
+        <a class="connection" href="#guide" data-page="guide"><span class="icon i-file" aria-hidden="true"></span><span>快速上手</span></a>
+        <button class="connection" type="button" data-action="model-settings"><span class="icon i-bulb" aria-hidden="true"></span><span>设置</span><span class="icon i-chevron" aria-hidden="true"></span></button>
+        <button class="connection" type="button" data-action="connect">
+          <span class="icon i-link" aria-hidden="true"></span><span>同步 Skill</span><span class="icon i-arrow-out" aria-hidden="true"></span>
+        </button>
+        <div class="local-state" id="local-state" role="status"><span></span>本机存储</div>
+      </div>
+    </aside>
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-date"><span class="icon i-calendar" aria-hidden="true"></span><time id="today"></time></div>
+        <div class="topbar-actions">
+          <button class="search-trigger" type="button" data-action="search" aria-label="搜索工作台">
+            <span class="icon i-search" aria-hidden="true"></span><span>搜索工作台</span><kbd id="search-shortcut">⌘ K</kbd>
+          </button>
+          <button class="button primary" type="button" data-action="new" id="topbar-new"><span class="icon i-plus" aria-hidden="true"></span><span>新建任务</span></button>
+        </div>
+      </header>
+      <main id="workspace-scroll" class="workspace-scroll" tabindex="0" aria-label="工作区">
+        <div id="main" class="content" aria-busy="true"><p class="loading">正在读取本机工作台…</p></div>
+      </main>
+      <section class="assistant-area" id="assistant" aria-label="AI 助理">
+        <div class="assistant-inner">
+          <div id="assistant-tool-panel" class="assistant-tool-panel" hidden>
+            <header class="assistant-panel-heading">
+              <div><strong>对话</strong><span id="assistant-provider" class="assistant-provider"></span></div>
+              <button class="icon-button" type="button" data-action="assistant-close-panel" aria-label="收起对话"><span class="icon i-close" aria-hidden="true"></span></button>
+            </header>
+            <div class="assistant-thread" id="assistant-thread" tabindex="0" aria-label="对话内容">
+              <p id="assistant-intro" class="assistant-intro">每条消息独立处理。要操作已有记录，可从详情点「交给助理」。</p>
+              <div id="assistant-suggestions" class="assistant-suggestions"></div>
+              <div id="assistant-result" role="status" aria-label="本次回答"></div>
+              <p id="assistant-progress" class="assistant-intro" role="status" hidden>助理正在处理…</p>
+            </div>
+          </div>
+          <div id="assistant-context" class="assistant-context" hidden>
+            <span id="assistant-context-title"></span>
+            <button class="icon-button" type="button" data-action="assistant-clear-context" aria-label="取消关联记录"><span class="icon i-close" aria-hidden="true"></span></button>
+          </div>
+          <form class="assistant-form" id="assistant-form" autocomplete="off">
+            <button type="button" class="button secondary assistant-tool-btn" data-action="assistant-tool" aria-label="AI 助理对话" aria-controls="assistant-tool-panel" aria-expanded="false"><span class="icon i-bulb" aria-hidden="true"></span><span>AI 助理</span><span class="icon i-chevron" aria-hidden="true"></span></button>
+            <textarea name="message" rows="1" required placeholder="记任务，或问问助理…" aria-label="发给 AI 助理的消息" aria-describedby="assistant-context-title"></textarea>
+            <button class="button primary" type="submit" title="Enter 发送，Shift + Enter 换行" disabled>发送</button>
+          </form>
+        </div>
+      </section>
+    </div>
+  </div>
+  <dialog id="record-dialog" class="drawer" aria-labelledby="record-title"></dialog>
+  <dialog id="model-settings-dialog" class="modal settings-dialog" aria-labelledby="model-settings-title">
+    <header class="dialog-heading"><span class="section-icon purple"><span class="icon i-link" aria-hidden="true"></span></span><div><h2 id="model-settings-title">设置</h2><p id="model-settings-subtitle">AI 助理模型与知识库</p></div>
+      <button class="icon-button" type="button" data-action="close" aria-label="关闭设置"><span class="icon i-close" aria-hidden="true"></span></button></header>
+    <div class="modal-body">
+      <form id="model-settings-form" class="settings-group fields" autocomplete="off">
+        <h3 class="settings-group-title">AI 助理模型</h3>
+        <div class="field"><label for="model-preset">模型服务</label><select id="model-preset"><option value="compatible">自定义 OpenAI 兼容接口</option></select><small id="model-preset-hint">选择服务后会预填接口地址和模型名。</small></div>
+        <div class="field"><label for="model-base-url">接口地址</label><input id="model-base-url" name="base_url" type="url" required maxlength="1500" placeholder="https://api.example.com/v1" spellcheck="false"></div>
+        <div class="field"><label for="model-name">模型名</label><input id="model-name" name="model" maxlength="260" placeholder="服务方提供的模型 ID" spellcheck="false"><small>本机服务已加载模型时可以留空。</small></div>
+        <div class="field"><label for="model-key">API Key</label><input id="model-key" name="api_key" type="password" autocomplete="new-password" maxlength="4000" placeholder="粘贴所选服务的密钥"><small id="model-key-hint">密钥仅保存在这台电脑。</small></div>
+        <label class="check-field" id="model-clear-key-label" hidden><input type="checkbox" name="clear_key">清除已保存的密钥</label>
+        <div class="model-result" id="model-settings-result" role="status" hidden></div>
+        <div class="settings-actions"><button type="button" class="button quiet" data-action="model-reset">恢复自动发现</button><button type="button" class="button secondary" data-action="model-test">测试连接</button><button type="submit" class="button primary">保存模型</button></div>
+      </form>
+      <form id="vault-settings-form" class="settings-group fields" autocomplete="off">
+        <h3 class="settings-group-title">知识库</h3>
+        <div class="field"><label for="vault-path">Obsidian 路径</label><input id="vault-path" name="vault" maxlength="2000" required placeholder="/Users/你/Obsidian-AI知识库示例" spellcheck="false"><small>选择含 CLAUDE.md 的知识库目录。稿件会发布到其中的 wiki/。</small></div>
+        <div class="vault-status" id="vault-status" role="status"></div>
+        <div class="settings-actions"><button type="submit" class="button primary">保存知识库路径</button></div>
+      </form>
+    </div>
+  </dialog>
+  <dialog id="task-move-dialog" class="modal" aria-labelledby="task-move-title">
+    <header class="dialog-heading"><span class="section-icon purple"><span class="icon i-layers" aria-hidden="true"></span></span><div><h2 id="task-move-title">移动任务</h2><p id="task-move-name"></p></div>
+      <button type="button" class="icon-button" data-action="close" aria-label="关闭移动任务"><span class="icon i-close" aria-hidden="true"></span></button></header>
+    <form id="task-move-form"><div class="modal-body fields">
+      <div class="field"><label for="task-move-group">移动到</label><select id="task-move-group" name="group"></select></div>
+      <div class="field"><label for="task-move-position">放置位置</label><select id="task-move-position" name="position"></select></div>
+    </div><footer class="modal-footer"><button type="button" class="button quiet" data-action="close">取消</button><button type="submit" class="button primary">移动</button></footer></form>
+  </dialog>
+  <dialog id="idea-import-dialog" class="modal idea-import-modal" aria-labelledby="idea-import-title">
+    <header class="dialog-heading"><span class="section-icon amber"><span class="icon i-bulb" aria-hidden="true"></span></span><div><h2 id="idea-import-title">批量录入选题</h2></div>
+      <button class="icon-button" type="button" data-action="close" aria-label="关闭批量录入"><span class="icon i-close" aria-hidden="true"></span></button></header>
+    <form id="idea-import-form">
+      <div class="modal-body fields idea-import-body">
+        <label class="field"><span>选题清单</span><textarea id="idea-import-text" name="text" rows="6" required maxlength="2000000" placeholder="【AI 自媒体线】一个选题标题"></textarea><small>一行一个标题，也支持 Markdown 表格和 JSON 列表。先预览栏目和重复提示，再选择保存的行。</small></label>
+        <div class="field"><label for="idea-import-column">没有写栏目的选题</label><select id="idea-import-column" name="column"></select></div>
+        <div id="idea-import-error" class="field-error" role="alert" hidden></div>
+        <div id="idea-import-preview" class="idea-import-preview"></div>
+      </div>
+      <footer class="modal-footer"><span class="import-count" id="idea-import-count" role="status"></span><button type="submit" class="button secondary" id="idea-import-preview-button">预览识别</button><button type="button" class="button primary" data-action="idea-commit" id="idea-import-commit" disabled>保存选中选题</button></footer>
+    </form>
+  </dialog>
+  <dialog id="search-dialog" class="search-dialog" aria-label="搜索工作台">
+    <div class="search-input"><span class="icon i-search" aria-hidden="true"></span><input id="query" type="search" placeholder="搜索标题、进度或来源" aria-label="搜索标题、进度或来源"><button class="icon-button" type="button" data-action="close" aria-label="关闭搜索"><span class="icon i-close" aria-hidden="true"></span></button></div>
+    <div class="search-results" id="search-results"></div>
+  </dialog>
+  <dialog id="connect-dialog" class="modal" aria-labelledby="connect-title">
+    <div class="dialog-heading">
+      <span class="section-icon purple"><span class="icon i-link" aria-hidden="true"></span></span>
+      <div><h2 id="connect-title">跨 AI 同步</h2></div>
+      <button class="icon-button" type="button" data-action="close" aria-label="关闭连接说明"><span class="icon i-close" aria-hidden="true"></span></button>
+    </div>
+    <div class="modal-body">
+      <p>在支持本地文件的 AI 里导入 Skill，或把 Skill 路径发给 AI。下面三句可以直接复制到原对话。</p>
+      <div id="prompt-list" class="prompt-list"></div>
+      <p class="connection-note">只有对话功能时，可请 AI 生成记录 JSON，再从这里导入。</p>
+      <div id="import-error" class="field-error" role="alert" hidden></div>
+    </div>
+    <div class="modal-footer">
+      <a class="button primary" href="/personal-workbench.zip" download><span class="icon i-download" aria-hidden="true"></span>下载 Skill</a>
+      <button class="button secondary" type="button" data-action="copy-skill">复制 Skill 路径</button>
+      <button class="button quiet" type="button" data-action="import">导入 JSON</button>
+      <input type="file" accept=".json,application/json" id="import-file" hidden>
+    </div>
+  </dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

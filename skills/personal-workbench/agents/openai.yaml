@@ -1,0 +1,3 @@
+display_name: "净弘工作台"
+short_description: "同步今日主线、任务排期、项目进度、心流、选题库与待分享稿件"
+default_prompt: "请按 personal-workbench 规范，把当前进展或经验同步到净弘工作台。"
